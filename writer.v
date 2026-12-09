@@ -217,7 +217,7 @@ pub fn (doc Document) to_file(path string) ! {
 
 	// Create the ZIP archive using system zip command for better compatibility
 	// (some XLSX readers are sensitive to ZIP implementation details)
-	abs_path := os.real_path(path)
+	abs_path := os.abs_path(path)
 	result := os.execute('cd "${temp_dir}" && zip -r "${abs_path}" .')
 	if result.exit_code != 0 {
 		// Fallback to szip if system zip is not available

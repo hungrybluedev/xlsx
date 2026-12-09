@@ -164,6 +164,26 @@ fn test_document_to_file_creates_xlsx() ! {
 	assert content[1] == 0x4B, 'should have K (ZIP signature)'
 }
 
+fn test_document_to_file_relative_path() ! {
+	mut doc := Document.new()
+	sheet_id := doc.add_sheet('Sheet1')
+	mut sheet := doc.get_sheet_mut(sheet_id)?
+	sheet.set_cell(Location.from_encoding('A1')!, 'Hello')
+
+	work_dir := os.join_path(os.temp_dir(), 'test_writer_relative_${os.getpid()}')
+	os.mkdir_all(work_dir)!
+	old_wd := os.getwd()
+	defer {
+		os.chdir(old_wd) or {}
+		os.rmdir_all(work_dir) or {}
+	}
+	os.chdir(work_dir)!
+
+	doc.to_file('relative.xlsx')!
+
+	assert os.exists(os.join_path(work_dir, 'relative.xlsx')), 'relative path should resolve against the working directory'
+}
+
 fn test_document_to_file_roundtrip() ! {
 	mut doc := Document.new()
 	sheet_id := doc.add_sheet('TestSheet')
